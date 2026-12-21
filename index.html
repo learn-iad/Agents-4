@@ -2,177 +2,536 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a1628" />
-  <title>Поводок: где остановить агента</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Промт из стикеров</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
-  <script>
-    (function () {
-      if (location.protocol === 'file:') {
-        location.replace('http://localhost:8765/' + location.search + location.hash);
-      }
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600&family=Onest:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="game.css?v=16" />
 </head>
-<body class="noise-low">
-
-  <div class="ambient" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
+<body>
+  <div class="hud">
+    <div class="hud-left">
+      <span class="pill">задача <strong id="n">1</strong>/3</span>
+    </div>
+    <div class="hud-right">
+      <button class="pill task-btn hidden" id="taskBtn" type="button">Задание начальника</button>
+      <span class="pill"><strong id="xp">0</strong> XP</span>
+      <span class="pill" id="mood">😐</span>
+    </div>
   </div>
 
-  <header class="topbar">
-    <div class="topbar-start">
-      <div class="hud" aria-label="Прогресс">
-        <div class="hud-mission">Задача <strong id="missionNum">0</strong> / <strong id="missionTotal">7</strong></div>
-        <div class="hud-xp"><span id="xpValue">0</span> XP</div>
-        <div class="hud-level" id="levelName">Стажёр</div>
-      </div>
-      <div class="brand">
-        <button type="button" class="brand-badge" id="brandBadge" aria-label="Прогресс по курсу" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Прогресс модуля курса">
-          <span class="brand-badge-bar" id="brandBadgeBar" aria-hidden="true"></span>
-          <span class="brand-badge-text" id="brandBadgeText">0%</span>
-        </button>
-        <h1 id="pageTitle">Поводок</h1>
-        <p class="subtitle" id="pageSubtitle">Целиком, часть или самостоятельно</p>
+  <div class="stage wide">
+    <div class="monitor">
+      <div class="screen">
+        <div id="play"></div>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="playfield">
-    <section class="intro-overlay" id="phaseIntro">
-      <article class="intro-card">
-        <p class="intro-kicker">Тренажёр</p>
-        <h2>Границы автономии</h2>
-        <p class="intro-lead">Давайте закрепим навыки. Начальник снова раздаёт вам задачи — определите, доверить её агенту или выполнить самостоятельно.</p>
-        <button type="button" class="btn btn-primary intro-cta" id="btnStart">Сесть за стол</button>
-      </article>
-    </section>
-
-    <section class="desk-scene" id="phaseDesk" hidden>
-      <div class="workstation" id="workstation">
-        <div class="desk-plank" aria-hidden="true">
-          <span class="desk-edge"></span>
-          <span class="desk-shadow"></span>
-        </div>
-
-        <div class="monitor-rig">
-          <div class="monitor-shell">
-            <div class="max-help" id="maxHelp" hidden>
-              <p id="maxHelpText"></p>
-            </div>
-
-            <div class="monitor-frame">
-            <div class="monitor-bezel-camera" aria-hidden="true"></div>
-            <div class="monitor">
-              <div class="menubar">
-                <span class="menubar-logo">⊞ Windows · Корп</span>
-                <span class="menubar-clock" id="menubarClock">09:00</span>
-              </div>
-              <div class="desktop win-desktop" id="desktop">
-                <div class="agent-window" id="agentWindow" hidden>
-                  <header class="agent-window-bar">
-                    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span id="agentWindowTitle">Агент</span>
-                  </header>
-                  <div class="agent-window-body">
-                    <p class="leash-kicker" id="leashKicker">Агент хочет</p>
-                    <p class="leash-intent" id="leashIntent"></p>
-                    <p class="leash-why" id="leashWhy" hidden></p>
-                  </div>
-                </div>
-                <div class="deco-window" id="decoWindow" hidden>
-                  <header class="agent-window-bar">
-                    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span id="decoWindowTitle">Проводник</span>
-                  </header>
-                  <div class="agent-window-body deco-window-body" id="decoWindowBody"></div>
-                </div>
-              </div>
-              <div class="taskbar" aria-hidden="true">
-                <span class="taskbar-start">⊞</span>
-              </div>
-              <div class="dock leash-dock" id="leashDock" role="group" aria-label="Как поручить задачу">
-                <button type="button" class="leash-btn" data-choice="full" aria-label="Отдать задачу полностью агенту">
-                  <span class="leash-btn-title">Полностью агенту</span>
-                  <span class="leash-btn-sub">без моей проверки</span>
-                </button>
-                <button type="button" class="leash-btn" data-choice="partial" aria-label="Отдать агенту часть и проверить">
-                  <span class="leash-btn-title">Часть и проверить</span>
-                  <span class="leash-btn-sub">агент готовит, я смотрю</span>
-                </button>
-                <button type="button" class="leash-btn" data-choice="self" aria-label="Сделать самостоятельно">
-                  <span class="leash-btn-title">Самостоятельно</span>
-                  <span class="leash-btn-sub">задачу не отдаю</span>
-                </button>
-              </div>
-            </div>
-            <div class="max-peek-clip">
-              <button type="button" class="max-peek" id="maxPeek" aria-label="Позвать робота Макса за подсказкой" aria-expanded="false">
-                <span class="max-figure" id="maxFigure"></span>
-              </button>
-            </div>
-            </div>
-          </div>
-          <div class="monitor-chin" aria-hidden="true"></div>
-          <div class="monitor-neck" aria-hidden="true"></div>
-          <div class="monitor-base" aria-hidden="true"></div>
-        </div>
-
-        <div class="desk-props" aria-hidden="true">
-          <span class="prop-keyboard"></span>
-          <span class="prop-mouse"></span>
-        </div>
-      </div>
-    </section>
-
-    <div class="modal-overlay" id="hoursModal" hidden role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
-      <div class="modal-card">
-        <h3 id="hoursTitle">Задачу можно было отдать</h3>
-        <p class="hours-figure" id="hoursFigure"></p>
-        <p id="hoursDetail"></p>
-        <button type="button" class="btn btn-primary" id="btnHoursOk">Выбрать иначе</button>
-      </div>
-    </div>
-
-    <div class="modal-overlay" id="distractionModal" hidden role="dialog" aria-modal="true" aria-labelledby="distractionTitle">
-      <div class="modal-card">
-        <h3 id="distractionTitle">Рабочий день не ждёт</h3>
-        <p id="distractionText"></p>
-        <button type="button" class="btn btn-primary" id="btnDistractionOk">Понятно, к задаче</button>
-      </div>
-    </div>
-
-    <section class="finish-card" id="phaseFinish" hidden>
-      <h2>Смена завершена</h2>
-      <p id="finishSummary"></p>
-      <p class="robot-finish-line" id="finishMaxLine"></p>
-      <div class="finish-actions">
-        <button type="button" class="btn btn-primary" id="btnRetry">Пройти ещё раз</button>
-        <a class="btn btn-secondary" id="btnBackLms" href="https://lms.reso.ru/">Вернуться к обучению</a>
-      </div>
-    </section>
-  </main>
-
-  <div class="boss-overlay" id="bossOverlay" hidden>
-    <div class="boss-overlay-blur" aria-hidden="true"></div>
+  <div class="overlay" id="intro">
     <div class="boss-modal" role="dialog" aria-modal="true" aria-labelledby="bossSpeechLabel">
-      <div class="boss-svg boss-enter" id="bossFigure" aria-hidden="true"></div>
+      <img class="boss-figure" src="characters/boss.svg" alt="" />
       <div class="boss-speech">
         <span class="boss-speech-label" id="bossSpeechLabel">Начальник</span>
-        <p id="bossText"></p>
-        <button type="button" class="btn btn-primary btn-mission-start" id="btnMissionStart" disabled>Приступить к работе</button>
+        <p id="boss"></p>
+        <p class="muted" id="introHint">Соберите промт из стикеров.</p>
+        <button class="btn" id="start" style="width:100%">Сесть за стол</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-hidden="true"></div>
-  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+  <div class="overlay hidden" id="finish">
+    <div class="card">
+      <h2>Смена закрыта</h2>
+      <p class="muted" id="sum"></p>
+      <button class="btn" id="again" style="width:100%">Пройти ещё раз</button>
+    </div>
+  </div>
 
-  <script src="exercise-data.js?v=10"></script>
-  <script src="app.js?v=14"></script>
+  <script>
+    const missions = [
+      {
+        boss: 'В четверг планёрка с командой запуска проекта «Север». Продукт они уже знают, а новый порядок старта ещё нет. После встречи каждый должен понимать свой шаг. Этапы бери из файла на столе. Срока пилота в файле нет: если данных нет, так и напиши, не придумывай. На слайдах схема этапов, без фото. Стиль корпоративный: один шрифт, зелёно-белая палитра.',
+        slots: [
+          { id: 'goal', title: 'Цель' },
+          { id: 'aud', title: 'Аудитория' },
+          { id: 'focus', title: 'Фокус' },
+          { id: 'facts', title: 'Факты' },
+          { id: 'visual', title: 'Стиль' },
+        ],
+        stickies: [
+          { id: 'g0', slot: 'goal', ok: false, text: 'Познакомить команду с проектом «Север» с нуля' },
+          { id: 'g1', slot: 'goal', ok: true, text: 'Объяснить команде новый порядок запуска и шаг каждого' },
+          { id: 'a0', slot: 'aud', ok: false, text: 'Руководители: им нужны только итоги и сроки' },
+          { id: 'a1', slot: 'aud', ok: true, text: 'Команда запуска: продукт знают, порядок старта новый' },
+          { id: 'f0', slot: 'focus', ok: false, text: 'Полная история проекта «Север»' },
+          { id: 'f1', slot: 'focus', ok: true, text: 'Что сделать каждому после планёрки' },
+          { id: 'd0', slot: 'facts', ok: false, text: 'Если срока пилота нет, оценить его самостоятельно' },
+          { id: 'd1', slot: 'facts', ok: true, text: 'Брать этапы только из файла. Срока пилота нет — так и указать' },
+          { id: 'v0', slot: 'visual', ok: false, theme: 'bright', text: 'Яркий стартап, 2 шрифта, палитра фиолетово-розовая' },
+          { id: 'v1', slot: 'visual', ok: true, theme: 'corp', text: 'Корпоративный, 1 шрифт, палитра зелёно-белая' },
+          { id: 'v2', slot: 'visual', ok: false, theme: 'edu', text: 'Обучающий, 2 шрифта, палитра кремово-бирюзовая' },
+          { id: 'v3', slot: 'visual', ok: false, theme: 'photo', text: 'Фото на весь слайд, крупный кадр, тёмная палитра' },
+        ],
+        form: 'scheme',
+        badDeck: [
+          { title: 'Проект «Север»: как всё начиналось', body: 'История проекта и общие слова про готовность команды.', note: 'не про шаг каждого' },
+          { title: 'Рынок запусков растёт', body: 'Срок пилота оценили примерно в две недели.', note: 'цифры не из файла' },
+          { title: 'Команда в деле', body: 'Фото и плотный текст без следующего шага.', note: 'нет схемы этапов' },
+        ],
+        goodDeck: [
+          { title: 'Запуск идёт в 3 этапа, у каждого свой шаг', body: 'Доступы → прогон → старт.', note: 'схема этапов' },
+          { title: 'На этой неделе команда закрывает доступы', body: 'Владельцы систем сдают доступы до среды.', note: 'свой шаг' },
+          { title: 'Вопросы по срокам — к руководителю запуска', body: 'Срок пилота: [нужно уточнить].', note: 'следующий шаг' },
+        ],
+        errors: {
+          goal: 'Цель ушла в знакомство или отчёт: команда так и не поняла, что делать на запуске.',
+          aud: 'Аудитория не та: слайды получились для руководителей или для новичков.',
+          focus: 'Фокус расползся: история проекта или вся карта рисков съели главный шаг.',
+          facts: 'Срок пилота агент оценил сам, хотя в файле его нет.',
+          visual: 'Стиль не тот: нужна корпоративная преза — 1 шрифт и зелёно-белая палитра.',
+        },
+      },
+      {
+        boss: 'В пятницу у директоров 15 минут. Пилот они уже видели. Нужно решение: запускаем продукт или нет. Цифры бери только из файла пилота, рыночные оценки не добавляй. Если в бюджете дыра, скажи об этом прямо. На слайдах метрики и открытый риск. Стиль корпоративный: один шрифт, зелёно-белая палитра.',
+        slots: [
+          { id: 'goal', title: 'Цель' },
+          { id: 'aud', title: 'Аудитория' },
+          { id: 'focus', title: 'Фокус' },
+          { id: 'facts', title: 'Факты' },
+          { id: 'visual', title: 'Стиль' },
+        ],
+        stickies: [
+          { id: 'g0', slot: 'goal', ok: false, text: 'Подробно рассказать директорам, как проходил пилот' },
+          { id: 'g1', slot: 'goal', ok: true, text: 'Получить решение директоров: запускаем или нет' },
+          { id: 'a0', slot: 'aud', ok: false, text: 'Команда запуска: им нужны пошаговые инструкции' },
+          { id: 'a1', slot: 'aud', ok: true, text: 'Директора: пилот уже смотрели, им нужно решение' },
+          { id: 'f0', slot: 'focus', ok: false, text: 'Полный отчёт по всем неделям пилота' },
+          { id: 'f1', slot: 'focus', ok: true, text: 'Итог пилота, открытый риск и вопрос бюджета' },
+          { id: 'd0', slot: 'facts', ok: false, text: 'Можно добавить рыночные цифры, чтобы картина была полнее' },
+          { id: 'd1', slot: 'facts', ok: true, text: 'Только цифры из файла пилота. Дыру в бюджете не скрывать' },
+          { id: 'v0', slot: 'visual', ok: false, theme: 'bright', text: 'Яркий стартап, 2 шрифта, палитра фиолетово-розовая' },
+          { id: 'v1', slot: 'visual', ok: true, theme: 'corp', text: 'Корпоративный, 1 шрифт, палитра зелёно-белая' },
+          { id: 'v2', slot: 'visual', ok: false, theme: 'edu', text: 'Обучающий, 2 шрифта, палитра кремово-бирюзовая' },
+          { id: 'v3', slot: 'visual', ok: false, theme: 'photo', text: 'Фото на весь слайд, крупный кадр, тёмная палитра' },
+        ],
+        form: 'metric',
+        badDeck: [
+          { title: 'Как проходил пилот', body: 'Хронология недель без просьбы о решении.', note: 'нет цели встречи' },
+          { title: 'Рынок вырастет на 20%', body: 'Цифры нет в файле пилота.', note: 'лишний контекст' },
+          { title: 'Сводка показателей', body: 'Таблица без вывода и без просьбы решить.', note: 'нет следующего шага' },
+        ],
+        goodDeck: [
+          { title: 'Пилот закрыл 3 из 4 контрольных точек', body: 'Источник: файл пилота.', note: 'метрика' },
+          { title: 'Открытый риск — доступы смежников', body: 'Без них запуск сдвигается.', note: 'схема риска' },
+          { title: 'Нужно решение по бюджету до пятницы', body: 'После слайда — голосование.', note: 'решение' },
+        ],
+        errors: {
+          goal: 'Встреча ушла в рассказ о пилоте или в обучение: решения директора так и не попросили.',
+          aud: 'Слайды собраны для команды или новичков, а не для тех, кто уже видел пилот.',
+          focus: 'Полный отчёт или рынок съели три точки и вопрос бюджета.',
+          facts: 'В презу попали цифры не из файла пилота.',
+          visual: 'Стиль не тот: директорам нужна корпоративная преза — 1 шрифт и зелёно-белая палитра.',
+        },
+      },
+      {
+        boss: 'В понедельник выходят два новых сотрудника. Регламент приёма заявки они ещё не открывали. К обеду каждый должен сам принять первую заявку и знать, куда идти при сбое. Срок ответа бери только из регламента. На слайдах схема шагов, без фото. Стиль корпоративный: один шрифт, зелёно-белая палитра.',
+        slots: [
+          { id: 'goal', title: 'Цель' },
+          { id: 'aud', title: 'Аудитория' },
+          { id: 'focus', title: 'Фокус' },
+          { id: 'facts', title: 'Факты' },
+          { id: 'visual', title: 'Стиль' },
+        ],
+        stickies: [
+          { id: 'g0', slot: 'goal', ok: false, text: 'Показать директорам качество работы сервиса' },
+          { id: 'g1', slot: 'goal', ok: true, text: 'Научить новых сотрудников самим принять первую заявку' },
+          { id: 'a0', slot: 'aud', ok: false, text: 'Руководители: им важен контроль сроков' },
+          { id: 'a1', slot: 'aud', ok: true, text: 'Два новых сотрудника: регламент ещё не открывали' },
+          { id: 'f0', slot: 'focus', ok: false, text: 'Вся история процесса и показатели отдела' },
+          { id: 'f1', slot: 'focus', ok: true, text: 'Шаги приёма заявки и куда идти при сбое' },
+          { id: 'd0', slot: 'facts', ok: false, text: 'Если срок в регламенте неочевиден, указать примерно' },
+          { id: 'd1', slot: 'facts', ok: true, text: 'Срок ответа брать только из регламента' },
+          { id: 'v0', slot: 'visual', ok: false, theme: 'bright', text: 'Яркий стартап, 2 шрифта, палитра фиолетово-розовая' },
+          { id: 'v1', slot: 'visual', ok: true, theme: 'corp', text: 'Корпоративный, 1 шрифт, палитра зелёно-белая' },
+          { id: 'v2', slot: 'visual', ok: false, theme: 'edu', text: 'Обучающий, 2 шрифта, палитра кремово-бирюзовая' },
+          { id: 'v3', slot: 'visual', ok: false, theme: 'photo', text: 'Фото на весь слайд, крупный кадр, тёмная палитра' },
+        ],
+        form: 'scheme',
+        badDeck: [
+          { title: 'Сервис работы с заявками', body: 'История отдела и показатели для руководства.', note: 'не про первую заявку' },
+          { title: 'Клиенты ждут ответа в тот же день', body: 'Срока нет в регламенте.', note: 'срок взят на глаз' },
+          { title: 'Наша команда', body: 'Фото и скриншоты без порядка шагов.', note: 'нет схемы' },
+        ],
+        goodDeck: [
+          { title: 'Заявка проходит 4 шага', body: 'Приём → проверка → ответ → эскалация.', note: 'схема' },
+          { title: 'Ответ уходит в течение 1 дня', body: 'Срок из регламента.', note: 'факт' },
+          { title: 'Сбой — к дежурному', body: 'Новичок знает, куда идти.', note: 'шаг' },
+        ],
+        errors: {
+          goal: 'Преза ушла в отчёт для директоров или в историю отдела: первую заявку новичок сам не примет.',
+          aud: 'Тон не для тех, кто регламент ещё не открывал.',
+          focus: 'История процесса или KPI съели четыре шага и эскалацию.',
+          facts: 'Срок ответа взяли не из регламента.',
+          visual: 'Стиль не тот: даже для новичков нужна корпоративная преза — 1 шрифт и зелёно-белая палитра.',
+        },
+      },
+    ];
+
+    const STORAGE_KEY = 'agents4-stickers-progress';
+    let mi = 0, xp = 0, placed = [], built = false, order = [];
+    let started = false, finished = false;
+    let drag = null;
+    const $ = (id) => document.getElementById(id);
+    const mission = () => missions[mi];
+    const stickyById = (id) => mission().stickies.find((s) => s.id === id);
+    function shuffleOrder() {
+      order = mission().stickies.map((s) => s.id).sort(() => Math.random() - 0.5);
+    }
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        started, finished, mi, xp, placed, built, order,
+        mood: $('mood').textContent,
+      }));
+    }
+    function clearProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        const missionIndex = Math.max(0, Math.min(Number(saved.mi) || 0, missions.length));
+        const ids = new Set((missions[Math.min(missionIndex, missions.length - 1)]?.stickies || []).map((s) => s.id));
+        return {
+          started: !!saved.started,
+          finished: !!saved.finished || missionIndex >= missions.length,
+          mi: missionIndex,
+          xp: Math.max(0, Number(saved.xp) || 0),
+          placed: Array.isArray(saved.placed) ? saved.placed.filter((id) => ids.has(id)) : [],
+          built: !!saved.built,
+          order: Array.isArray(saved.order) && saved.order.length === ids.size && saved.order.every((id) => ids.has(id))
+            ? saved.order
+            : null,
+          mood: saved.mood || '😐',
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+    function restoreProgress() {
+      const saved = loadProgress();
+      if (!saved?.started) return false;
+      started = true;
+      finished = saved.finished;
+      mi = saved.finished ? missions.length : saved.mi;
+      xp = saved.xp;
+      placed = saved.finished ? [] : saved.placed;
+      built = saved.finished ? false : saved.built;
+      order = saved.order || [];
+      $('xp').textContent = String(xp);
+      $('mood').textContent = saved.mood;
+      $('intro').classList.add('hidden');
+      $('taskBtn').classList.remove('hidden');
+      if (finished) {
+        $('n').textContent = String(missions.length);
+        $('sum').textContent = `Вы собрали промты из стикеров и набрали ${xp} XP.`;
+        $('finish').classList.remove('hidden');
+        return true;
+      }
+      if (!order.length) shuffleOrder();
+      render();
+      return true;
+    }
+
+    function chosen() {
+      return placed.map(stickyById).filter(Boolean);
+    }
+    function slotState(slotId) {
+      const ids = new Set(placed);
+      const correct = mission().stickies.find((s) => s.slot === slotId && s.ok);
+      const hasWrong = mission().stickies.some((s) => s.slot === slotId && !s.ok && ids.has(s.id));
+      return { ok: ids.has(correct.id) && !hasWrong, missing: !ids.has(correct.id), hasWrong };
+    }
+    function mistakes() {
+      return mission().slots
+        .filter((slot) => !slotState(slot.id).ok)
+        .map((slot) => ({ slot: slot.id, ok: false }));
+    }
+    function userDeck() {
+      const ok = {};
+      mission().slots.forEach((slot) => { ok[slot.id] = slotState(slot.id).ok; });
+      const good = mission().goodDeck;
+      const bad = mission().badDeck;
+      return [
+        {
+          title: ok.goal && ok.focus ? good[0].title : bad[0].title,
+          body: ok.focus ? good[0].body : bad[0].body,
+          note: ok.goal ? good[0].note : bad[0].note,
+        },
+        {
+          title: ok.facts && ok.aud ? good[1].title : bad[1].title,
+          body: ok.facts ? good[1].body : bad[1].body,
+          note: ok.aud ? good[1].note : bad[1].note,
+        },
+        {
+          title: ok.visual && ok.goal ? good[2].title : bad[2].title,
+          body: ok.visual ? good[2].body : bad[2].body,
+          note: ok.visual ? good[2].note : bad[2].note,
+        },
+      ];
+    }
+    const styleNames = {
+      corp: 'корпоративный, 1 шрифт, зелёно-белая палитра',
+      bright: 'яркий стартап, 2 шрифта, фиолетово-розовая палитра',
+      edu: 'обучающий, 2 шрифта, кремово-бирюзовая палитра',
+      photo: 'фото на весь слайд, крупный кадр, тёмная палитра',
+      mixed: 'смешанный',
+      plain: 'без стиля',
+    };
+    function visualTheme(forceGood) {
+      if (forceGood) {
+        const correct = mission().stickies.find((s) => s.slot === 'visual' && s.ok);
+        return correct.theme;
+      }
+      const visuals = chosen().filter((s) => s.slot === 'visual');
+      if (!visuals.length) return 'plain';
+      if (visuals.length > 1) return 'mixed';
+      return visuals[0].theme;
+    }
+    function slideArt(theme) {
+      if (theme === 'plain') return '';
+      if (theme === 'photo') return '<div class="slide-art photo-mini"></div>';
+      if (theme === 'mixed') return '<div class="slide-art mixed-mini">стиль?</div>';
+      if (mission().form === 'metric') return '<div class="slide-art metric-mini">3 / 4</div>';
+      return '<div class="slide-art scheme-mini"><i>1</i><i>2</i><i>3</i></div>';
+    }
+    function slotTitle(slotId) {
+      return mission().slots.find((slot) => slot.id === slotId)?.title || '';
+    }
+    function stickyInner(s) {
+      const swatch = s.slot === 'visual' ? '<i class="swatch"></i>' : '';
+      return `${swatch}<span class="sticky-text">${s.text}</span><small class="sticky-part">${slotTitle(s.slot)}</small>`;
+    }
+    function stickyClass(s) {
+      const styleClass = s.slot === 'visual' ? ` sticky-style style-${s.theme}` : '';
+      return `sticky sticky-${s.slot}${styleClass}`;
+    }
+    function stickyHtml(s, extra) {
+      return `<button class="${stickyClass(s)}" draggable="false" data-st="${s.id}"${extra || ''}>${stickyInner(s)}</button>`;
+    }
+    function deckHtml(deck, good, forceGood) {
+      const theme = visualTheme(forceGood);
+      return `<p class="style-tag">Стиль: ${styleNames[theme]}</p>
+        <div class="deck3">${deck.map((s) => `
+        <div class="slide theme-${theme} ${good ? 'good' : 'bad'}">
+          <h3>${s.title}</h3>
+          ${slideArt(theme)}
+          <small>${s.body}</small>
+        </div>`).join('')}</div>`;
+    }
+
+    function fillTaskModal() {
+      $('boss').textContent = missions[Math.min(mi, missions.length - 1)].boss;
+      $('introHint').classList.toggle('hidden', started);
+      $('start').textContent = started ? 'Вернуться к задаче' : 'Сесть за стол';
+    }
+    function openTaskModal() {
+      fillTaskModal();
+      $('intro').classList.remove('hidden');
+    }
+    function closeTaskModal() {
+      $('intro').classList.add('hidden');
+    }
+
+    function render() {
+      const m = mission();
+      $('n').textContent = String(mi + 1);
+      fillTaskModal();
+
+      const used = new Set(placed);
+      $('play').innerHTML = `
+        <p class="muted" style="margin:0 0 .45rem">На каждый пункт промта — один стикер: цель, аудитория, фокус, факты, стиль</p>
+        <div class="stickies" id="stickies">
+          ${order.map((id) => stickyById(id)).filter((s) => s && !used.has(s.id)).map((s) => stickyHtml(s)).join('')}
+        </div>
+        <div class="prompt-field" id="promptField">
+          ${placed.length
+            ? placed.map((id) => stickyHtml(stickyById(id), ' data-in="prompt"')).join('')
+            : '<p class="prompt-empty">Перетащите стикеры в промт</p>'}
+        </div>
+        <div class="row" style="margin-top:.7rem">
+          <button class="btn" id="build" ${placed.length ? '' : 'disabled'}>Собрать презу</button>
+        </div>
+        <div id="result"></div>`;
+
+      bindDrag();
+      $('promptField').onclick = (e) => {
+        const b = e.target.closest('[data-in="prompt"]');
+        if (!b || built || drag?.moved) return;
+        placed = placed.filter((id) => id !== b.dataset.st);
+        render();
+      };
+      $('build').onclick = showDeck;
+      if (built) showDeck();
+      else saveProgress();
+    }
+
+    function point(e) {
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX, y: t.clientY };
+    }
+    function bindDrag() {
+      document.querySelectorAll('[data-st]').forEach((el) => {
+        el.addEventListener('pointerdown', (e) => startDrag(e, el.dataset.st, el));
+      });
+    }
+    function startDrag(e, id, el) {
+      if (built || e.button) return;
+      const start = point(e);
+      drag = { id, el, start, moved: false, mini: null };
+      el.setPointerCapture?.(e.pointerId);
+    }
+    function moveDrag(e) {
+      if (!drag) return;
+      const p = point(e);
+      const dist = Math.hypot(p.x - drag.start.x, p.y - drag.start.y);
+      if (!drag.moved && dist < 6) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        drag.el.classList.add('is-dragging');
+        drag.mini = document.createElement('div');
+        const sticky = stickyById(drag.id);
+        drag.mini.className = `${stickyClass(sticky)} mini-drag`;
+        drag.mini.innerHTML = stickyInner(sticky);
+        document.body.appendChild(drag.mini);
+      }
+      drag.mini.style.left = `${p.x}px`;
+      drag.mini.style.top = `${p.y}px`;
+      $('promptField')?.classList.toggle('is-over', !!document.elementFromPoint(p.x, p.y)?.closest('#promptField'));
+      $('stickies')?.classList.toggle('is-over', !!document.elementFromPoint(p.x, p.y)?.closest('#stickies'));
+    }
+    function overDrop(id, p) {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      if (document.elementFromPoint(p.x, p.y)?.closest('#' + id)) return true;
+      const r = el.getBoundingClientRect();
+      return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    }
+    function endDrag(e) {
+      if (!drag) return;
+      const p = point(e);
+      if (drag.moved) {
+        if (overDrop('promptField', p) && !placed.includes(drag.id)) placed.push(drag.id);
+        if (overDrop('stickies', p) && placed.includes(drag.id)) placed = placed.filter((id) => id !== drag.id);
+      }
+      drag.mini?.remove();
+      drag.el.classList.remove('is-dragging');
+      $('promptField')?.classList.remove('is-over');
+      const moved = drag.moved;
+      drag = null;
+      if (moved) render();
+    }
+
+    function showDeck() {
+      built = true;
+      const bad = mistakes();
+      const box = $('result');
+      if (!bad.length) {
+        $('mood').textContent = '😊';
+        box.innerHTML = `
+          <div class="deck-block">
+            <h3>Ваша преза</h3>
+            ${deckHtml(mission().goodDeck, true, true)}
+          </div>
+          <div class="row" style="margin-top:.8rem"><button class="btn" id="next">Дальше</button></div>`;
+        $('next').onclick = nextMission;
+        saveProgress();
+        return;
+      }
+
+      $('mood').textContent = '😠';
+      const lizaStickies = mission().stickies.filter((s) => s.ok);
+      box.innerHTML = `
+        <div class="deck-block">
+          <h3>Ваша преза</h3>
+          ${deckHtml(userDeck(), false, false)}
+        </div>
+        <div class="errors">
+          <b>Ошибки в промте</b>
+          <ul>${bad.map((s) => `<li>${mission().errors[s.slot]}</li>`).join('')}</ul>
+        </div>
+        <div class="liza">
+          <div class="speech"><b>Начальник.</b> А вот твоя коллега Лиза Иишкина мне делала такой промт, что получилась такая преза.</div>
+          <div class="prompt-field">
+            ${lizaStickies.map((s) => `<span class="${stickyClass(s)}">${stickyInner(s)}</span>`).join('')}
+          </div>
+          <div class="deck-block">
+            <h3>Преза Лизы</h3>
+            ${deckHtml(mission().goodDeck, true, true)}
+          </div>
+        </div>
+        <div class="row" style="margin-top:.8rem">
+          <button class="btn btn-ghost" id="retry">Пересобрать промт</button>
+          <button class="btn" id="next">Дальше</button>
+        </div>`;
+      $('retry').onclick = () => {
+        built = false;
+        placed = [];
+        shuffleOrder();
+        render();
+      };
+      $('next').onclick = nextMission;
+      saveProgress();
+    }
+
+    function nextMission() {
+      if (!mistakes().length) xp += 40;
+      else xp += 15;
+      $('xp').textContent = String(xp);
+      mi += 1;
+      built = false;
+      placed = [];
+      if (mi >= missions.length) {
+        finished = true;
+        $('sum').textContent = `Вы собрали промты из стикеров и набрали ${xp} XP.`;
+        $('finish').classList.remove('hidden');
+        saveProgress();
+        return;
+      }
+      shuffleOrder();
+      $('mood').textContent = '😐';
+      render();
+      openTaskModal();
+    }
+
+    $('start').onclick = () => {
+      if (!started) {
+        started = true;
+        $('taskBtn').classList.remove('hidden');
+        shuffleOrder();
+        render();
+      }
+      closeTaskModal();
+    };
+    $('taskBtn').onclick = () => openTaskModal();
+    $('intro').addEventListener('click', (e) => {
+      if (e.target === $('intro') && started) closeTaskModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && started && !$('intro').classList.contains('hidden')) closeTaskModal();
+    });
+    $('again').onclick = () => {
+      clearProgress();
+      location.reload();
+    };
+    fillTaskModal();
+    restoreProgress();
+    window.addEventListener('pointermove', moveDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+  </script>
 </body>
 </html>
