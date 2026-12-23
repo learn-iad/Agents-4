@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600&family=Onest:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="game.css?v=16" />
+  <link rel="stylesheet" href="game.css?v=17" />
 </head>
 <body>
   <div class="hud">
@@ -52,12 +52,13 @@
   <script>
     const missions = [
       {
-        boss: 'В четверг планёрка с командой запуска проекта «Север». Продукт они уже знают, а новый порядок старта ещё нет. После встречи каждый должен понимать свой шаг. Этапы бери из файла на столе. Срока пилота в файле нет: если данных нет, так и напиши, не придумывай. На слайдах схема этапов, без фото. Стиль корпоративный: один шрифт, зелёно-белая палитра.',
+        boss: 'В четверг планёрка с командой запуска проекта «Север». Продукт они уже знают, а новый порядок старта ещё нет. После встречи каждый должен понимать свой шаг. Этапы бери из файла на столе. Срока пилота в файле нет: если данных нет, так и напиши, не придумывай. На слайдах схема этапов, без фото. На планёрке у команды минут десять. Пусть она будет в нашем стиле.',
         slots: [
           { id: 'goal', title: 'Цель' },
           { id: 'aud', title: 'Аудитория' },
           { id: 'focus', title: 'Фокус' },
           { id: 'facts', title: 'Факты' },
+          { id: 'volume', title: 'Объём' },
           { id: 'visual', title: 'Стиль' },
         ],
         stickies: [
@@ -69,6 +70,8 @@
           { id: 'f1', slot: 'focus', ok: true, text: 'Что сделать каждому после планёрки' },
           { id: 'd0', slot: 'facts', ok: false, text: 'Если срока пилота нет, оценить его самостоятельно' },
           { id: 'd1', slot: 'facts', ok: true, text: 'Брать этапы только из файла. Срока пилота нет — так и указать' },
+          { id: 'o0', slot: 'volume', ok: false, text: 'Развёрнутый доклад на 20–25 слайдов' },
+          { id: 'o1', slot: 'volume', ok: true, text: 'Короткая рабочая преза: около 10 минут и 6–8 слайдов' },
           { id: 'v0', slot: 'visual', ok: false, theme: 'bright', text: 'Яркий стартап, 2 шрифта, палитра фиолетово-розовая' },
           { id: 'v1', slot: 'visual', ok: true, theme: 'corp', text: 'Корпоративный, 1 шрифт, палитра зелёно-белая' },
           { id: 'v2', slot: 'visual', ok: false, theme: 'edu', text: 'Обучающий, 2 шрифта, палитра кремово-бирюзовая' },
@@ -90,16 +93,18 @@
           aud: 'Аудитория не та: слайды получились для руководителей или для новичков.',
           focus: 'Фокус расползся: история проекта или вся карта рисков съели главный шаг.',
           facts: 'Срок пилота агент оценил сам, хотя в файле его нет.',
+          volume: 'Объём не тот: на короткую планёрку ушёл длинный доклад, команда не успеет разобрать свой шаг.',
           visual: 'Стиль не тот: нужна корпоративная преза — 1 шрифт и зелёно-белая палитра.',
         },
       },
       {
-        boss: 'В пятницу у директоров 15 минут. Пилот они уже видели. Нужно решение: запускаем продукт или нет. Цифры бери только из файла пилота, рыночные оценки не добавляй. Если в бюджете дыра, скажи об этом прямо. На слайдах метрики и открытый риск. Стиль корпоративный: один шрифт, зелёно-белая палитра.',
+        boss: 'В пятницу у директоров 15 минут. Пилот они уже видели. Нужно решение: запускаем продукт или нет. Цифры бери только из файла пилота, рыночные оценки не добавляй. Если в бюджете дыра, скажи об этом прямо. На слайдах метрики и открытый риск. Пусть она будет в нашем стиле.',
         slots: [
           { id: 'goal', title: 'Цель' },
           { id: 'aud', title: 'Аудитория' },
           { id: 'focus', title: 'Фокус' },
           { id: 'facts', title: 'Факты' },
+          { id: 'volume', title: 'Объём' },
           { id: 'visual', title: 'Стиль' },
         ],
         stickies: [
@@ -111,6 +116,8 @@
           { id: 'f1', slot: 'focus', ok: true, text: 'Итог пилота, открытый риск и вопрос бюджета' },
           { id: 'd0', slot: 'facts', ok: false, text: 'Можно добавить рыночные цифры, чтобы картина была полнее' },
           { id: 'd1', slot: 'facts', ok: true, text: 'Только цифры из файла пилота. Дыру в бюджете не скрывать' },
+          { id: 'o0', slot: 'volume', ok: false, text: 'Полный отчёт без ограничения по слайдам' },
+          { id: 'o1', slot: 'volume', ok: true, text: 'Короткий доклад на 15 минут: 5–7 слайдов' },
           { id: 'v0', slot: 'visual', ok: false, theme: 'bright', text: 'Яркий стартап, 2 шрифта, палитра фиолетово-розовая' },
           { id: 'v1', slot: 'visual', ok: true, theme: 'corp', text: 'Корпоративный, 1 шрифт, палитра зелёно-белая' },
           { id: 'v2', slot: 'visual', ok: false, theme: 'edu', text: 'Обучающий, 2 шрифта, палитра кремово-бирюзовая' },
@@ -132,16 +139,18 @@
           aud: 'Слайды собраны для команды или новичков, а не для тех, кто уже видел пилот.',
           focus: 'Полный отчёт или рынок съели три точки и вопрос бюджета.',
           facts: 'В презу попали цифры не из файла пилота.',
+          volume: 'Объём не тот: полный отчёт не умещается в 15 минут, решение директорам так и не успели показать.',
           visual: 'Стиль не тот: директорам нужна корпоративная преза — 1 шрифт и зелёно-белая палитра.',
         },
       },
       {
-        boss: 'В понедельник выходят два новых сотрудника. Регламент приёма заявки они ещё не открывали. К обеду каждый должен сам принять первую заявку и знать, куда идти при сбое. Срок ответа бери только из регламента. На слайдах схема шагов, без фото. Стиль корпоративный: один шрифт, зелёно-белая палитра.',
+        boss: 'В понедельник выходят два новых сотрудника. Регламент приёма заявки они ещё не открывали. К обеду каждый должен сам принять первую заявку и знать, куда идти при сбое. Срок ответа бери только из регламента. На слайдах схема шагов, без фото. Презу нужно успеть разобрать до обеда. Пусть она будет в нашем стиле.',
         slots: [
           { id: 'goal', title: 'Цель' },
           { id: 'aud', title: 'Аудитория' },
           { id: 'focus', title: 'Фокус' },
           { id: 'facts', title: 'Факты' },
+          { id: 'volume', title: 'Объём' },
           { id: 'visual', title: 'Стиль' },
         ],
         stickies: [
@@ -153,6 +162,8 @@
           { id: 'f1', slot: 'focus', ok: true, text: 'Шаги приёма заявки и куда идти при сбое' },
           { id: 'd0', slot: 'facts', ok: false, text: 'Если срок в регламенте неочевиден, указать примерно' },
           { id: 'd1', slot: 'facts', ok: true, text: 'Срок ответа брать только из регламента' },
+          { id: 'o0', slot: 'volume', ok: false, text: 'Один общий слайд без разбора шагов' },
+          { id: 'o1', slot: 'volume', ok: true, text: 'Пошаговая преза на 8–10 слайдов, чтобы успеть к обеду' },
           { id: 'v0', slot: 'visual', ok: false, theme: 'bright', text: 'Яркий стартап, 2 шрифта, палитра фиолетово-розовая' },
           { id: 'v1', slot: 'visual', ok: true, theme: 'corp', text: 'Корпоративный, 1 шрифт, палитра зелёно-белая' },
           { id: 'v2', slot: 'visual', ok: false, theme: 'edu', text: 'Обучающий, 2 шрифта, палитра кремово-бирюзовая' },
@@ -174,14 +185,16 @@
           aud: 'Тон не для тех, кто регламент ещё не открывал.',
           focus: 'История процесса или KPI съели четыре шага и эскалацию.',
           facts: 'Срок ответа взяли не из регламента.',
+          volume: 'Объём не тот: одного общего слайда мало, новичок так и не разберёт шаги до обеда.',
           visual: 'Стиль не тот: даже для новичков нужна корпоративная преза — 1 шрифт и зелёно-белая палитра.',
         },
       },
     ];
 
     const STORAGE_KEY = 'agents4-stickers-progress';
+    const BRIEFING = 'Сейчас я буду давать задачи на создание презентаций по разным темам. Исходя из темы нужно собрать промт. Писать его вручную не нужно: достаточно собрать промт из стикеров.';
     let mi = 0, xp = 0, placed = [], built = false, order = [];
-    let started = false, finished = false;
+    let started = false, finished = false, briefing = true;
     let drag = null;
     const $ = (id) => document.getElementById(id);
     const mission = () => missions[mi];
@@ -225,6 +238,7 @@
       const saved = loadProgress();
       if (!saved?.started) return false;
       started = true;
+      briefing = false;
       finished = saved.finished;
       mi = saved.finished ? missions.length : saved.mi;
       xp = saved.xp;
@@ -268,7 +282,7 @@
       return [
         {
           title: ok.goal && ok.focus ? good[0].title : bad[0].title,
-          body: ok.focus ? good[0].body : bad[0].body,
+          body: ok.focus && ok.volume ? good[0].body : bad[0].body,
           note: ok.goal ? good[0].note : bad[0].note,
         },
         {
@@ -277,9 +291,9 @@
           note: ok.aud ? good[1].note : bad[1].note,
         },
         {
-          title: ok.visual && ok.goal ? good[2].title : bad[2].title,
+          title: ok.visual && ok.goal && ok.volume ? good[2].title : bad[2].title,
           body: ok.visual ? good[2].body : bad[2].body,
-          note: ok.visual ? good[2].note : bad[2].note,
+          note: ok.visual && ok.volume ? good[2].note : (ok.volume ? bad[2].note : 'объём не тот'),
         },
       ];
     }
@@ -300,6 +314,15 @@
       if (!visuals.length) return 'plain';
       if (visuals.length > 1) return 'mixed';
       return visuals[0].theme;
+    }
+    function volumeLabel(forceGood) {
+      if (forceGood) {
+        return mission().stickies.find((s) => s.slot === 'volume' && s.ok).text;
+      }
+      const volumes = chosen().filter((s) => s.slot === 'volume');
+      if (!volumes.length) return 'не указан';
+      if (volumes.length > 1) return 'несколько вариантов сразу';
+      return volumes[0].text;
     }
     function slideArt(theme) {
       if (theme === 'plain') return '';
@@ -324,7 +347,7 @@
     }
     function deckHtml(deck, good, forceGood) {
       const theme = visualTheme(forceGood);
-      return `<p class="style-tag">Стиль: ${styleNames[theme]}</p>
+      return `<p class="style-tag">Стиль: ${styleNames[theme]} · Объём: ${volumeLabel(forceGood)}</p>
         <div class="deck3">${deck.map((s) => `
         <div class="slide theme-${theme} ${good ? 'good' : 'bad'}">
           <h3>${s.title}</h3>
@@ -334,7 +357,14 @@
     }
 
     function fillTaskModal() {
+      if (!started && briefing) {
+        $('boss').textContent = BRIEFING;
+        $('introHint').classList.add('hidden');
+        $('start').textContent = 'Далее';
+        return;
+      }
       $('boss').textContent = missions[Math.min(mi, missions.length - 1)].boss;
+      $('introHint').textContent = 'Соберите промт из стикеров.';
       $('introHint').classList.toggle('hidden', started);
       $('start').textContent = started ? 'Вернуться к задаче' : 'Сесть за стол';
     }
@@ -353,7 +383,7 @@
 
       const used = new Set(placed);
       $('play').innerHTML = `
-        <p class="muted" style="margin:0 0 .45rem">На каждый пункт промта — один стикер: цель, аудитория, фокус, факты, стиль</p>
+        <p class="muted" style="margin:0 0 .45rem">На каждый пункт промта — один стикер: цель, аудитория, фокус, факты, объём, стиль</p>
         <div class="stickies" id="stickies">
           ${order.map((id) => stickyById(id)).filter((s) => s && !used.has(s.id)).map((s) => stickyHtml(s)).join('')}
         </div>
@@ -508,6 +538,11 @@
     }
 
     $('start').onclick = () => {
+      if (!started && briefing) {
+        briefing = false;
+        fillTaskModal();
+        return;
+      }
       if (!started) {
         started = true;
         $('taskBtn').classList.remove('hidden');

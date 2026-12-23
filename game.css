@@ -178,12 +178,14 @@ a { color: var(--mint); }
 .sticky-aud { background: #f3c1d3; }
 .sticky-focus { background: #bfe7d2; }
 .sticky-facts { background: #c9ddf8; }
+.sticky-volume { background: #f8d7a8; }
 .sticky-visual,
 .sticky-style { background: #fff7e8; }
 .sticky-goal .sticky-part { color: #6b5420; }
 .sticky-aud .sticky-part { color: #9d174d; }
 .sticky-focus .sticky-part { color: #166534; }
 .sticky-facts .sticky-part { color: #1e3a8a; }
+.sticky-volume .sticky-part { color: #9a3412; }
 .sticky-visual .sticky-part { color: #6b5420; }
 .sticky.is-on { outline: 3px solid #2563eb; }
 .sticky.is-dragging { opacity: 0.35; }
